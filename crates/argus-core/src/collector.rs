@@ -609,7 +609,15 @@ where
                 &mut hardware,
             );
         }
-        self.follow_gpu_changes();
+                for gpu in &mut hardware.gpus {
+            if let (Some(watts), Some(limit)) = (gpu.board_power, gpu.board_power_limit) {
+                if watts.is_finite() && limit.is_finite() && limit > 0.0 {
+                    gpu.util = (watts / limit * 100.0).clamp(0.0, 100.0);
+                    gpu.util_source = crate::hardware::GpuUtilSource::Nvml;
+                }
+            }
+        }
+self.follow_gpu_changes();
         #[cfg(windows)]
         let (process_network, local_network) = {
             let visible = self.network.sample(&mut processes, Instant::now());
