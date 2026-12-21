@@ -610,6 +610,10 @@ where
             );
         }
                 for gpu in &mut hardware.gpus {
+            if gpu.low_power {
+                gpu.util = 0.0;
+                continue;
+            }
             if let (Some(watts), Some(limit)) = (gpu.board_power, gpu.board_power_limit) {
                 if watts.is_finite() && limit.is_finite() && limit > 0.0 {
                     gpu.util = (watts / limit * 100.0).clamp(0.0, 100.0);

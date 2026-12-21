@@ -665,12 +665,7 @@ impl Timeline {
             SeriesKey::TotalsNetwork,
             hw.nics.iter().map(|n| (n.rx + n.tx) as f64).sum(),
         );
-        if let Some(v) = hw
-            .gpus
-            .iter()
-            .filter_map(|g| finite(g.util))
-            .reduce(f64::max)
-        {
+        if let Some(v) = crate::monitor_projection::main_gpu(hw).and_then(|g| finite(g.util)) {
             push_some(SeriesKey::TotalsGpu, v);
         }
         if let Some(v) = battery_power(&hw.batteries) {

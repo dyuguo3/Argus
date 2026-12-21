@@ -488,15 +488,8 @@ impl Desktop {
             .filter_map(|disk| Some((disk, disk.active?)))
             .max_by(|(_, a), (_, b)| a.total_cmp(b))
             .map(|(disk, _)| disk);
-        // The busiest GPU; the first one listed while they are equally busy.
-        let gpu =
-            hw.gpus.iter().fold(
-                None::<&argus_core::hardware::GpuStats>,
-                |busiest, g| match busiest {
-                    Some(b) if g.util <= b.util => Some(b),
-                    _ => Some(g),
-                },
-            );
+        // Lock overview card to the main (discrete) GPU.
+        let gpu = argus_view_logic::monitor_projection::main_gpu(hw);
         let rx = hw.nics.iter().map(|n| n.rx as f64).sum::<f64>();
         let tx = hw.nics.iter().map(|n| n.tx as f64).sum::<f64>();
         let bits = self.prefs.get::<String>("netUnit", "bytes".into()) == "bits";
